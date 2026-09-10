@@ -148,29 +148,6 @@ export const Login = () => {
               </Box>
             </CardContent>
           </Card>
-
-          <Box
-            sx={{
-              mt: 4,
-              p: 3,
-              backgroundColor: 'rgba(255, 255, 255, 0.1)',
-              backdropFilter: 'blur(10px)',
-              borderRadius: 3,
-              border: '1px solid rgba(255, 255, 255, 0.2)',
-            }}
-          >
-            <Typography
-              variant="caption"
-              sx={{ color: 'white', display: 'block', textAlign: 'center', mb: 1 }}
-            >
-              <strong>Credenciales de prueba:</strong>
-            </Typography>
-            <Typography variant="body2" sx={{ color: 'rgba(255, 255, 255, 0.9)' }}>
-              Email: admin@customermx.com
-              <br />
-              Password: admin123
-            </Typography>
-          </Box>
         </Box>
       </Container>
     </Box>
