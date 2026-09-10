@@ -27,7 +27,7 @@ import { API_BASE_URL, API_ENDPOINTS } from '../../services/api/apiConstants';
 import { useSnackbar } from '../../hooks/useSnackbar';
 
 const MAX_PHOTOS = 10;
-const MAX_FILE_SIZE_MB = 10;
+const MAX_FILE_SIZE_MB = 1;
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
 interface EventPhotosSectionProps {
@@ -211,15 +211,18 @@ export const EventPhotosSection = ({
   };
 
   return (
-    <Card>
-      <CardContent sx={{ p: 3 }}>
+    <Card sx={{ width: '100%' }}>
+      <CardContent sx={{ p: 3, width: '100%' }}>
         <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
           <Box>
             <Typography variant="h6" sx={{ fontWeight: 600 }}>
               Fotos del Evento
             </Typography>
-            <Typography variant="caption" color="text.secondary">
+            <Typography variant="caption" color="text.secondary" display="block">
               {photos.length}/{MAX_PHOTOS} fotos
+            </Typography>
+            <Typography variant="caption" color="text.secondary" display="block">
+              JPG, PNG, GIF o WEBP · máx. {MAX_FILE_SIZE_MB} MB por foto
             </Typography>
           </Box>
           {canWrite && photos.length < MAX_PHOTOS && (
@@ -262,7 +265,7 @@ export const EventPhotosSection = ({
             sx={{
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: 1,
+              gap: 1.5,
             }}
           >
             {photos.map((photo) => {
@@ -272,11 +275,13 @@ export const EventPhotosSection = ({
                   key={photo.id}
                   sx={{
                     position: 'relative',
-                    paddingTop: '75%',
-                    borderRadius: 1,
+                    width: '100%',
+                    aspectRatio: '4 / 3',
+                    borderRadius: 1.5,
                     overflow: 'hidden',
                     bgcolor: 'grey.100',
                     cursor: isProcessing ? 'default' : 'zoom-in',
+                    '&:hover .photo-actions': { opacity: 1 },
                   }}
                   onClick={() => !isProcessing && openLightbox(photo)}
                 >
@@ -309,25 +314,30 @@ export const EventPhotosSection = ({
                       />
                       {canWrite && (
                         <Box
+                          className="photo-actions"
                           sx={{
                             position: 'absolute',
-                            bottom: 0,
-                            left: 0,
-                            right: 0,
-                            px: 1,
-                            py: 0.5,
-                            bgcolor: 'rgba(0,0,0,0.55)',
+                            top: 6,
+                            right: 6,
                             display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'flex-end',
-                            gap: 0.5,
+                            gap: 1,
+                            opacity: 0,
+                            transition: 'opacity 0.15s ease',
+                            // always show on touch devices, since there's no hover
+                            '@media (hover: none)': { opacity: 1 },
                           }}
                           onClick={(e) => e.stopPropagation()} // don't open lightbox when clicking actions
                         >
                           <Tooltip title="Reemplazar">
                             <IconButton
-                              size="small"
-                              sx={{ color: 'white', p: 0.5 }}
+                              sx={{
+                                width: 34,
+                                height: 34,
+                                color: 'white',
+                                bgcolor: 'rgba(0,0,0,0.7)',
+                                boxShadow: '0 2px 6px rgba(0,0,0,0.5)',
+                                '&:hover': { bgcolor: 'rgba(0,0,0,0.9)' },
+                              }}
                               onClick={() => handleReplaceSelect(photo)}
                             >
                               <ReplaceIcon sx={{ fontSize: 18 }} />
@@ -335,8 +345,14 @@ export const EventPhotosSection = ({
                           </Tooltip>
                           <Tooltip title="Eliminar">
                             <IconButton
-                              size="small"
-                              sx={{ color: 'white', p: 0.5 }}
+                              sx={{
+                                width: 34,
+                                height: 34,
+                                color: 'white',
+                                bgcolor: 'rgba(0,0,0,0.7)',
+                                boxShadow: '0 2px 6px rgba(0,0,0,0.5)',
+                                '&:hover': { bgcolor: 'rgba(211,47,47,0.9)' },
+                              }}
                               onClick={() => setConfirmDelete(photo)}
                             >
                               <DeleteIcon sx={{ fontSize: 18 }} />

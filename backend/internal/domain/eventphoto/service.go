@@ -45,7 +45,7 @@ var allowedImageTypes = map[string]bool{
 	"image/webp": true,
 }
 
-const maxFileSizeBytes = 10 * 1024 * 1024 // 10 MB
+const maxFileSizeBytes = 1 * 1024 * 1024 // 1 MB — matches nginx's client_max_body_size on api.customermx.com
 
 func validateUpload(contentType string, size int64) error {
 	// Normalize: "image/jpeg; charset=..." → "image/jpeg"

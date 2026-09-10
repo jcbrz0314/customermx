@@ -70,7 +70,9 @@ class ApiService {
 
       if (response.ok) {
         // Success response from backend: { data: {...}, message?: "..." }
-        data = json.data || json;
+        // Use `in` (not `||`) so a legitimately falsy data value (null, 0, false, [])
+        // isn't mistaken for "no data key" and replaced with the whole envelope.
+        data = json && typeof json === 'object' && 'data' in json ? json.data : json;
         message = json.message;
       } else {
         // Error response from backend: { error: "...", message?: "..." }

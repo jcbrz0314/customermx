@@ -88,7 +88,7 @@ export const Dashboard = () => {
 
       <Grid container spacing={3}>
         {stats.map((stat) => (
-          <Grid xs={12} sm={6} md={3} key={stat.title}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={stat.title}>
             <Card
               sx={{
                 position: 'relative',
@@ -146,7 +146,7 @@ export const Dashboard = () => {
             Información del Usuario
           </Typography>
           <Grid container spacing={3}>
-            <Grid xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <Box>
                 <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5 }}>
                   Correo Electrónico
@@ -156,7 +156,7 @@ export const Dashboard = () => {
                 </Typography>
               </Box>
             </Grid>
-            <Grid xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <Box>
                 <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5 }}>
                   Rol
@@ -166,7 +166,7 @@ export const Dashboard = () => {
                 </Typography>
               </Box>
             </Grid>
-            <Grid xs={12} md={4}>
+            <Grid size={{ xs: 12, md: 4 }}>
               <Box>
                 <Typography variant="caption" color="text.secondary" sx={{ mb: 0.5 }}>
                   Estado

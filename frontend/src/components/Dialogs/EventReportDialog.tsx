@@ -166,7 +166,7 @@ export const EventReportDialog = ({
         <Box sx={{ mb: 3 }}>
           <SectionLabel>Personal y Logística</SectionLabel>
           <Grid container spacing={2}>
-            <Grid xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 type="number"
@@ -185,7 +185,7 @@ export const EventReportDialog = ({
               />
             </Grid>
 
-            <Grid xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 label="Proveedor de Montaje"
@@ -195,7 +195,7 @@ export const EventReportDialog = ({
               />
             </Grid>
 
-            <Grid xs={12}>
+            <Grid size={{ xs: 12 }}>
               <FormControlLabel
                 control={
                   <Checkbox
@@ -214,7 +214,7 @@ export const EventReportDialog = ({
         <Box sx={{ mb: 3 }}>
           <SectionLabel>Métricas del Evento</SectionLabel>
           <Grid container spacing={2}>
-            <Grid xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 type="number"
@@ -233,7 +233,7 @@ export const EventReportDialog = ({
               />
             </Grid>
 
-            <Grid xs={12} sm={6}>
+            <Grid size={{ xs: 12, sm: 6 }}>
               <TextField
                 fullWidth
                 type="number"

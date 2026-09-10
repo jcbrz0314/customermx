@@ -61,9 +61,8 @@ export const AddVehicleDialog = ({
 
     if (response.error) {
       setError(response.error);
-    } else if (response.data) {
-      setVehicles(response.data);
     }
+    setVehicles(Array.isArray(response.data) ? response.data : []);
 
     setFetchingVehicles(false);
   };

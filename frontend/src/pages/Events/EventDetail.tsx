@@ -305,32 +305,32 @@ export const EventDetail = () => {
       <div id="event-detail-content">
         <Grid container spacing={3}>
         {/* Event Details Card */}
-        <Grid xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card sx={{ height: '100%' }}>
             <CardContent sx={{ p: 3 }}>
               <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
                 Detalles del Evento
               </Typography>
               <Grid container spacing={2}>
-                <Grid xs={6}>
+                <Grid size={{ xs: 6 }}>
                   <Typography variant="body2" color="text.secondary">
                     Marca
                   </Typography>
                   <Typography variant="body1">{event.brand_name}</Typography>
                 </Grid>
-                <Grid xs={6}>
+                <Grid size={{ xs: 6 }}>
                   <Typography variant="body2" color="text.secondary">
                     Tipo
                   </Typography>
                   <Typography variant="body1">{event.event_type}</Typography>
                 </Grid>
-                <Grid xs={6}>
+                <Grid size={{ xs: 6 }}>
                   <Typography variant="body2" color="text.secondary">
                     Organizador
                   </Typography>
                   <Typography variant="body1">{event.organizer}</Typography>
                 </Grid>
-                <Grid xs={6}>
+                <Grid size={{ xs: 6 }}>
                   <Typography variant="body2" color="text.secondary">
                     Estado
                   </Typography>
@@ -340,7 +340,7 @@ export const EventDetail = () => {
                     size="small"
                   />
                 </Grid>
-                <Grid xs={6}>
+                <Grid size={{ xs: 6 }}>
                   <Typography variant="body2" color="text.secondary">
                     Fecha de Inicio
                   </Typography>
@@ -348,25 +348,25 @@ export const EventDetail = () => {
                     {format(new Date(event.start_date), 'dd/MM/yyyy')}
                   </Typography>
                 </Grid>
-                <Grid xs={6}>
+                <Grid size={{ xs: 6 }}>
                   <Typography variant="body2" color="text.secondary">
                     Duración
                   </Typography>
                   <Typography variant="body1">{event.duration_days} días</Typography>
                 </Grid>
-                <Grid xs={6}>
+                <Grid size={{ xs: 6 }}>
                   <Typography variant="body2" color="text.secondary">
                     Ubicación
                   </Typography>
                   <Typography variant="body1">{`${event.city}, ${event.state}`}</Typography>
                 </Grid>
-                <Grid xs={6}>
+                <Grid size={{ xs: 6 }}>
                   <Typography variant="body2" color="text.secondary">
                     Sede
                   </Typography>
                   <Typography variant="body1">{event.venue}</Typography>
                 </Grid>
-                <Grid xs={12}>
+                <Grid size={{ xs: 12 }}>
                   <Typography variant="body2" color="text.secondary">
                     Distribuidor
                   </Typography>
@@ -378,7 +378,7 @@ export const EventDetail = () => {
         </Grid>
 
         {/* Coordinators Card */}
-        <Grid xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card sx={{ height: '100%' }}>
             <CardContent sx={{ p: 3 }}>
               <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
@@ -436,7 +436,7 @@ export const EventDetail = () => {
         </Grid>
 
         {/* Vehicles Card */}
-        <Grid xs={12} md={6}>
+        <Grid size={{ xs: 12, md: 6 }}>
           <Card sx={{ height: '100%' }}>
             <CardContent sx={{ p: 3 }}>
               <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
@@ -502,7 +502,7 @@ export const EventDetail = () => {
 
         {/* Report Card - Only visible for ADMIN and BRAND */}
         {(isAdmin || isBrand) && (
-          <Grid xs={12} md={6}>
+          <Grid size={{ xs: 12, md: 6 }}>
             <Card sx={{ height: '100%' }}>
               <CardContent sx={{ p: 3 }}>
                 <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
@@ -528,7 +528,7 @@ export const EventDetail = () => {
                 ) : (
                   <Grid container spacing={2}>
                     {report.hostess_count != null && (
-                      <Grid xs={6}>
+                      <Grid size={{ xs: 6 }}>
                         <Typography variant="body2" color="text.secondary">
                           Edecanes
                         </Typography>
@@ -536,7 +536,7 @@ export const EventDetail = () => {
                       </Grid>
                     )}
                     {report.setup_vendor && (
-                      <Grid xs={6}>
+                      <Grid size={{ xs: 6 }}>
                         <Typography variant="body2" color="text.secondary">
                           Montaje
                         </Typography>
@@ -544,7 +544,7 @@ export const EventDetail = () => {
                       </Grid>
                     )}
                     {report.has_promotional != null && (
-                      <Grid xs={6}>
+                      <Grid size={{ xs: 6 }}>
                         <Typography variant="body2" color="text.secondary">
                           Promocionales
                         </Typography>
@@ -552,7 +552,7 @@ export const EventDetail = () => {
                       </Grid>
                     )}
                     {report.attendees != null && (
-                      <Grid xs={6}>
+                      <Grid size={{ xs: 6 }}>
                         <Typography variant="body2" color="text.secondary">
                           Asistencia
                         </Typography>
@@ -560,7 +560,7 @@ export const EventDetail = () => {
                       </Grid>
                     )}
                     {report.activities_count != null && (
-                      <Grid xs={6}>
+                      <Grid size={{ xs: 6 }}>
                         <Typography variant="body2" color="text.secondary">
                           Dinámicas
                         </Typography>
@@ -568,7 +568,7 @@ export const EventDetail = () => {
                       </Grid>
                     )}
                     {report.leads_collected != null && (
-                      <Grid xs={6}>
+                      <Grid size={{ xs: 6 }}>
                         <Typography variant="body2" color="text.secondary">
                           Datos Levantados
                         </Typography>
@@ -576,7 +576,7 @@ export const EventDetail = () => {
                       </Grid>
                     )}
                     {report.prospects != null && (
-                      <Grid xs={6}>
+                      <Grid size={{ xs: 6 }}>
                         <Typography variant="body2" color="text.secondary">
                           Prospectos
                         </Typography>
@@ -584,7 +584,7 @@ export const EventDetail = () => {
                       </Grid>
                     )}
                     {report.dealer_rating != null && (
-                      <Grid xs={6}>
+                      <Grid size={{ xs: 6 }}>
                         <Typography variant="body2" color="text.secondary">
                           Calificación Distribuidor
                         </Typography>
@@ -592,14 +592,14 @@ export const EventDetail = () => {
                       </Grid>
                     )}
                     {report.comments && (
-                      <Grid xs={12}>
+                      <Grid size={{ xs: 12 }}>
                         <Typography variant="body2" color="text.secondary">
                           Comentarios
                         </Typography>
                         <Typography variant="body1">{report.comments}</Typography>
                       </Grid>
                     )}
-                    <Grid xs={12}>
+                    <Grid size={{ xs: 12 }}>
                       <Chip
                         label={report.completed ? 'Completado' : 'En Progreso'}
                         color={report.completed ? 'success' : 'default'}
@@ -613,7 +613,7 @@ export const EventDetail = () => {
           </Grid>
         )}
         {/* Photos Section */}
-        <Grid xs={12}>
+        <Grid size={{ xs: 12 }}>
           <EventPhotosSection
             eventId={id!}
             photos={photos}

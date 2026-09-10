@@ -151,7 +151,7 @@ func (r *PostgresRepository) List(ctx context.Context) ([]*VehicleWithBrand, err
 	}
 	defer rows.Close()
 
-	var vehicles []*VehicleWithBrand
+	vehicles := []*VehicleWithBrand{}
 	for rows.Next() {
 		vehicle := &VehicleWithBrand{}
 		err := rows.Scan(
@@ -182,7 +182,7 @@ func (r *PostgresRepository) ListByBrandID(ctx context.Context, brandID uuid.UUI
 	}
 	defer rows.Close()
 
-	var vehicles []*Vehicle
+	vehicles := []*Vehicle{}
 	for rows.Next() {
 		vehicle := &Vehicle{}
 		err := rows.Scan(

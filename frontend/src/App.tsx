@@ -6,6 +6,7 @@ import { store } from './store';
 import { theme } from './theme';
 import { SnackbarProvider } from './contexts/SnackbarContext';
 import { SnackbarContainer } from './components/Snackbar';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { Layout } from './components/Layout';
 import { Login } from './pages/Login';
@@ -25,6 +26,7 @@ import { Analytics } from './pages/Analytics';
 
 function App() {
   return (
+    <ErrorBoundary>
     <Provider store={store}>
       <ThemeProvider theme={theme}>
         <SnackbarProvider>
@@ -205,6 +207,7 @@ function App() {
         </SnackbarProvider>
       </ThemeProvider>
     </Provider>
+    </ErrorBoundary>
   );
 }
 
