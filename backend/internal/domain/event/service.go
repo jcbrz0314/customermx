@@ -2,6 +2,7 @@ package event
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -50,7 +51,7 @@ func (s *EventService) Create(ctx context.Context, req *CreateEventRequest) (*Ev
 	event := &Event{
 		ID:           uuid.New(),
 		BrandID:      brandID,
-		EventType:    req.EventType,
+		EventType:    normalizeSpaces(req.EventType),
 		Organizer:    req.Organizer,
 		Name:         req.Name,
 		StartDate:    startDate,
@@ -100,7 +101,7 @@ func (s *EventService) Update(ctx context.Context, id uuid.UUID, req *UpdateEven
 	}
 
 	// Update fields
-	event.EventType = req.EventType
+	event.EventType = normalizeSpaces(req.EventType)
 	event.Organizer = req.Organizer
 	event.Name = req.Name
 	event.StartDate = startDate
@@ -188,4 +189,10 @@ func isValidTransition(current, new EventStatus) bool {
 	}
 
 	return false
+}
+
+// normalizeSpaces quita espacios al inicio/fin y colapsa espacios repetidos,
+// para que "Tenis / Padel " y "Tenis  / Padel" no queden como tipos distintos.
+func normalizeSpaces(s string) string {
+	return strings.Join(strings.Fields(s), " ")
 }

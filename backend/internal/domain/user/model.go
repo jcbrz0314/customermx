@@ -40,11 +40,16 @@ type CreateUserRequest struct {
 
 // UpdateUserRequest represents the request to update a user
 type UpdateUserRequest struct {
-	Name     *string `json:"name,omitempty"`
-	Email    *string `json:"email,omitempty"`
-	IsActive *bool   `json:"is_active,omitempty"`
-	Role     *Role   `json:"role,omitempty"`
+	Name     *string    `json:"name,omitempty"`
+	Email    *string    `json:"email,omitempty"`
+	Password *string    `json:"password,omitempty"`
+	IsActive *bool      `json:"is_active,omitempty"`
+	Role     *Role      `json:"role,omitempty"`
+	BrandID  *uuid.UUID `json:"brand_id,omitempty"`
 }
+
+// MinPasswordLength is the minimum length accepted for user passwords
+const MinPasswordLength = 6
 
 // LoginRequest represents login credentials
 type LoginRequest struct {

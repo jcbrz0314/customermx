@@ -15,7 +15,7 @@ type Repository interface {
 	GetMetricsByMonth(ctx context.Context, filters AnalyticsFilters) ([]MonthlyMetrics, error)
 	GetMetricsByState(ctx context.Context, filters AnalyticsFilters) ([]StateMetrics, error)
 	GetTopVehicles(ctx context.Context, filters AnalyticsFilters, limit int) ([]VehicleMetrics, error)
-	GetYearComparison(ctx context.Context, brandID *uuid.UUID) ([]YearComparison, error)
+	GetYearComparison(ctx context.Context, filters AnalyticsFilters) ([]YearComparison, error)
 	GetMetricsByEventType(ctx context.Context, filters AnalyticsFilters) ([]EventTypeMetrics, error)
 	GetMetricsByDealer(ctx context.Context, filters AnalyticsFilters) ([]DealerMetrics, error)
 	GetConversionMetrics(ctx context.Context, filters AnalyticsFilters) (*ConversionMetrics, error)
@@ -47,7 +47,7 @@ func (r *postgresRepository) GetTotalMetrics(ctx context.Context, filters Analyt
 		LEFT JOIN event_reports er ON e.id = er.event_id
 		WHERE ($1::uuid IS NULL OR e.brand_id = $1)
 		  AND ($2::int IS NULL OR e.year = $2)
-		  AND ($3::text IS NULL OR e.event_type = $3)
+		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
 		  AND e.status = 'COMPLETED'
@@ -84,7 +84,7 @@ func (r *postgresRepository) GetMetricsByBrand(ctx context.Context, filters Anal
 		LEFT JOIN event_reports er ON e.id = er.event_id
 		WHERE ($1::uuid IS NULL OR b.id = $1)
 		  AND ($2::int IS NULL OR e.year = $2)
-		  AND ($3::text IS NULL OR e.event_type = $3)
+		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
 		GROUP BY b.id, b.name
@@ -135,7 +135,7 @@ func (r *postgresRepository) GetMetricsByMonth(ctx context.Context, filters Anal
 		LEFT JOIN event_reports er ON e.id = er.event_id
 		WHERE ($1::uuid IS NULL OR e.brand_id = $1)
 		  AND ($2::int IS NULL OR e.year = $2)
-		  AND ($3::text IS NULL OR e.event_type = $3)
+		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
 		  AND e.status = 'COMPLETED'
@@ -185,7 +185,7 @@ func (r *postgresRepository) GetMetricsByState(ctx context.Context, filters Anal
 		LEFT JOIN event_reports er ON e.id = er.event_id
 		WHERE ($1::uuid IS NULL OR e.brand_id = $1)
 		  AND ($2::int IS NULL OR e.year = $2)
-		  AND ($3::text IS NULL OR e.event_type = $3)
+		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
 		  AND e.status = 'COMPLETED'
@@ -237,7 +237,7 @@ func (r *postgresRepository) GetTopVehicles(ctx context.Context, filters Analyti
 		WHERE e.status = 'COMPLETED'
 		  AND ($1::uuid IS NULL OR e.brand_id = $1)
 		  AND ($2::int IS NULL OR e.year = $2)
-		  AND ($3::text IS NULL OR e.event_type = $3)
+		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
 		GROUP BY v.id, v.model_name, b.name
@@ -275,7 +275,8 @@ func (r *postgresRepository) GetTopVehicles(ctx context.Context, filters Analyti
 }
 
 // GetYearComparison obtiene comparativa año vs año
-func (r *postgresRepository) GetYearComparison(ctx context.Context, brandID *uuid.UUID) ([]YearComparison, error) {
+// Respeta los mismos filtros que el resto del dashboard (marca, año, tipo, organizador, montaje).
+func (r *postgresRepository) GetYearComparison(ctx context.Context, filters AnalyticsFilters) ([]YearComparison, error) {
 	query := `
 		SELECT
 			e.year,
@@ -285,12 +286,16 @@ func (r *postgresRepository) GetYearComparison(ctx context.Context, brandID *uui
 		FROM events e
 		LEFT JOIN event_reports er ON e.id = er.event_id
 		WHERE ($1::uuid IS NULL OR e.brand_id = $1)
+		  AND ($2::int IS NULL OR e.year = $2)
+		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
+		  AND ($4::text IS NULL OR e.organizer = $4)
+		  AND ($5::text IS NULL OR er.setup_vendor = $5)
 		  AND e.status = 'COMPLETED'
 		GROUP BY e.year
 		ORDER BY e.year
 	`
 
-	rows, err := r.pool.Query(ctx, query, brandID)
+	rows, err := r.pool.Query(ctx, query, filters.BrandID, filters.Year, filters.EventType, filters.Organizer, filters.SetupVendor)
 	if err != nil {
 		return nil, fmt.Errorf("error getting year comparison: %w", err)
 	}
@@ -322,18 +327,18 @@ func (r *postgresRepository) GetYearComparison(ctx context.Context, brandID *uui
 func (r *postgresRepository) GetMetricsByEventType(ctx context.Context, filters AnalyticsFilters) ([]EventTypeMetrics, error) {
 	query := `
 		SELECT
-			e.event_type,
+			TRIM(e.event_type) as event_type,
 			COUNT(e.id) as event_count,
 			COALESCE(SUM(er.attendees), 0) as attendees
 		FROM events e
 		LEFT JOIN event_reports er ON e.id = er.event_id
 		WHERE ($1::uuid IS NULL OR e.brand_id = $1)
 		  AND ($2::int IS NULL OR e.year = $2)
-		  AND ($3::text IS NULL OR e.event_type = $3)
+		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
 		  AND e.status = 'COMPLETED'
-		GROUP BY e.event_type
+		GROUP BY TRIM(e.event_type)
 		ORDER BY event_count DESC
 	`
 
@@ -376,7 +381,7 @@ func (r *postgresRepository) GetMetricsByDealer(ctx context.Context, filters Ana
 		LEFT JOIN event_reports er ON e.id = er.event_id
 		WHERE ($1::uuid IS NULL OR e.brand_id = $1)
 		  AND ($2::int IS NULL OR e.year = $2)
-		  AND ($3::text IS NULL OR e.event_type = $3)
+		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
 		  AND e.status = 'COMPLETED'
@@ -435,7 +440,7 @@ func (r *postgresRepository) GetConversionMetrics(ctx context.Context, filters A
 		LEFT JOIN event_reports er ON e.id = er.event_id
 		WHERE ($1::uuid IS NULL OR e.brand_id = $1)
 		  AND ($2::int IS NULL OR e.year = $2)
-		  AND ($3::text IS NULL OR e.event_type = $3)
+		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
 		  AND e.status = 'COMPLETED'
@@ -469,7 +474,7 @@ func (r *postgresRepository) GetMetricsByCity(ctx context.Context, filters Analy
 		LEFT JOIN event_reports er ON e.id = er.event_id
 		WHERE ($1::uuid IS NULL OR e.brand_id = $1)
 		  AND ($2::int IS NULL OR e.year = $2)
-		  AND ($3::text IS NULL OR e.event_type = $3)
+		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
 		  AND e.status = 'COMPLETED'
@@ -506,31 +511,34 @@ func (r *postgresRepository) GetMetricsByCity(ctx context.Context, filters Analy
 	return metrics, nil
 }
 
-// GetMetricsByVenue obtiene métricas agrupadas por sede
+// GetMetricsByVenue obtiene métricas por evento (con su sede).
+// Se agrupa por evento y no por sede: varios eventos en la misma sede
+// (p. ej. conciertos en el mismo auditorio) deben verse por separado.
 func (r *postgresRepository) GetMetricsByVenue(ctx context.Context, filters AnalyticsFilters) ([]VenueMetrics, error) {
 	query := `
 		SELECT
-			e.venue,
-			COUNT(e.id) as event_count,
-			COALESCE(SUM(er.attendees), 0) as total_attendees,
-			COALESCE(SUM(er.leads_collected), 0) as total_leads,
-			COALESCE(SUM(er.prospects), 0) as total_prospects
+			e.id,
+			e.name,
+			TO_CHAR(e.start_date, 'YYYY-MM-DD') as start_date,
+			COALESCE(e.venue, '') as venue,
+			1 as event_count,
+			COALESCE(er.attendees, 0) as total_attendees,
+			COALESCE(er.leads_collected, 0) as total_leads,
+			COALESCE(er.prospects, 0) as total_prospects
 		FROM events e
 		LEFT JOIN event_reports er ON e.id = er.event_id
 		WHERE ($1::uuid IS NULL OR e.brand_id = $1)
 		  AND ($2::int IS NULL OR e.year = $2)
-		  AND ($3::text IS NULL OR e.event_type = $3)
+		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
 		  AND e.status = 'COMPLETED'
-		  AND e.venue IS NOT NULL AND e.venue != ''
-		GROUP BY e.venue
-		ORDER BY total_attendees DESC
+		ORDER BY e.start_date, e.name
 	`
 
 	rows, err := r.pool.Query(ctx, query, filters.BrandID, filters.Year, filters.EventType, filters.Organizer, filters.SetupVendor)
 	if err != nil {
-		return nil, fmt.Errorf("error getting metrics by venue: %w", err)
+		return nil, fmt.Errorf("error getting metrics by event: %w", err)
 	}
 	defer rows.Close()
 
@@ -538,6 +546,9 @@ func (r *postgresRepository) GetMetricsByVenue(ctx context.Context, filters Anal
 	for rows.Next() {
 		var m VenueMetrics
 		err := rows.Scan(
+			&m.EventID,
+			&m.EventName,
+			&m.StartDate,
 			&m.Venue,
 			&m.EventCount,
 			&m.TotalAttendees,
@@ -545,16 +556,25 @@ func (r *postgresRepository) GetMetricsByVenue(ctx context.Context, filters Anal
 			&m.TotalProspects,
 		)
 		if err != nil {
-			return nil, fmt.Errorf("error scanning venue metrics: %w", err)
+			return nil, fmt.Errorf("error scanning event metrics: %w", err)
 		}
+		m.Label = buildEventLabel(m.EventName, m.StartDate)
 		metrics = append(metrics, m)
 	}
 
 	if rows.Err() != nil {
-		return nil, fmt.Errorf("error iterating venue metrics: %w", rows.Err())
+		return nil, fmt.Errorf("error iterating event metrics: %w", rows.Err())
 	}
 
 	return metrics, nil
+}
+
+// buildEventLabel arma la etiqueta "Nombre (DD/MM/YY)" para las gráficas por evento
+func buildEventLabel(name, isoDate string) string {
+	if len(isoDate) == 10 {
+		return fmt.Sprintf("%s (%s/%s/%s)", name, isoDate[8:10], isoDate[5:7], isoDate[2:4])
+	}
+	return name
 }
 
 // GetAvailableSetupVendors obtiene los valores únicos de setup_vendor

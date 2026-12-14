@@ -3,50 +3,120 @@ import html2canvas from 'html2canvas';
 import { Event, DashboardAnalytics } from '../types';
 
 /**
- * Exporta un evento individual a PDF
+ * Exporta un evento individual a PDF.
+ *
+ * El contenido se captura como imagen y se reparte en hojas A4 buscando puntos de corte
+ * "seguros" para no partir líneas de texto, fotos ni otros bloques:
+ *  - `[data-pdf-page-break]`: el elemento siempre empieza en una hoja nueva (p. ej. las fotos).
+ *  - `[data-pdf-avoid-break]`, imágenes, chips y cada línea de texto: no se cortan a la mitad.
  */
 export const exportEventToPDF = async (event: Event, elementId: string = 'event-detail-content') => {
   try {
-    // Capturar el elemento HTML
     const element = document.getElementById(elementId);
     if (!element) {
       throw new Error('Elemento no encontrado para exportar');
     }
 
-    // Convertir a canvas
+    // Medir posiciones ANTES de capturar (en px de pantalla, relativas al elemento)
+    const rootRect = element.getBoundingClientRect();
+    const relTop = (r: DOMRect) => r.top - rootRect.top;
+
+    const forcedBreaksCss: number[] = [];
+    element.querySelectorAll<HTMLElement>('[data-pdf-page-break]').forEach((el) => {
+      forcedBreaksCss.push(relTop(el.getBoundingClientRect()));
+    });
+
+    const avoidRangesCss: Array<[number, number]> = [];
+    const addRange = (r: DOMRect) => {
+      if (r.height > 0) avoidRangesCss.push([relTop(r), relTop(r) + r.height]);
+    };
+    element
+      .querySelectorAll<HTMLElement>('[data-pdf-avoid-break], img, .MuiChip-root')
+      .forEach((el) => addRange(el.getBoundingClientRect()));
+    // Cada línea de texto por separado, para que un comentario largo pueda continuar en la
+    // siguiente hoja sin cortar una línea a la mitad.
+    element.querySelectorAll<HTMLElement>('.MuiTypography-root').forEach((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      Array.from(range.getClientRects()).forEach((r) => addRange(r));
+    });
+
     const canvas = await html2canvas(element, {
       scale: 2,
       logging: false,
       useCORS: true,
+      backgroundColor: '#ffffff',
     });
 
-    // Crear PDF
-    const imgWidth = 190; // A4 width in mm minus margins
-    const pageHeight = 277; // A4 height in mm
-    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    // Conversión px de pantalla -> px del canvas
+    const ratio = canvas.height / rootRect.height;
+    const forcedBreaks = forcedBreaksCss.map((y) => Math.round(y * ratio)).sort((a, b) => a - b);
+    const avoidRanges = avoidRangesCss.map(
+      ([a, b]) => [Math.floor(a * ratio), Math.ceil(b * ratio)] as [number, number]
+    );
+
+    // Medidas de página (A4 con márgenes de 10 mm)
+    const marginMm = 10;
+    const imgWidthMm = 190;
+    const pageContentMm = 297 - marginMm * 2;
+    const pxPerMm = canvas.width / imgWidthMm;
+    const pagePx = Math.floor(pageContentMm * pxPerMm);
+
+    const findPageEnd = (pageStart: number): number => {
+      let end = Math.min(pageStart + pagePx, canvas.height);
+
+      // Salto de página forzado dentro de esta hoja
+      const forced = forcedBreaks.find((b) => b > pageStart + 1 && b < end);
+      if (forced !== undefined) return forced;
+      if (end >= canvas.height) return end;
+
+      // Subir el corte hasta que no atraviese ningún bloque protegido
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const [top, bottom] of avoidRanges) {
+          if (top < end && bottom > end && top > pageStart) {
+            end = top;
+            changed = true;
+          }
+        }
+      }
+      // Si no hay punto seguro (bloque más alto que una hoja), cortar en el límite
+      return end > pageStart ? end : Math.min(pageStart + pagePx, canvas.height);
+    };
 
     const pdf = new jsPDF('p', 'mm', 'a4');
-    const imgData = canvas.toDataURL('image/png');
+    let pageStart = 0;
+    let firstPage = true;
 
-    let heightLeft = imgHeight;
-    let position = 10;
+    while (pageStart < canvas.height - 1) {
+      const pageEnd = findPageEnd(pageStart);
+      const sliceHeight = pageEnd - pageStart;
 
-    // Agregar imagen al PDF
-    pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
-    heightLeft -= pageHeight;
+      const slice = document.createElement('canvas');
+      slice.width = canvas.width;
+      slice.height = sliceHeight;
+      const ctx = slice.getContext('2d');
+      if (!ctx) throw new Error('No se pudo generar la página del PDF');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, slice.width, slice.height);
+      ctx.drawImage(canvas, 0, pageStart, canvas.width, sliceHeight, 0, 0, canvas.width, sliceHeight);
 
-    // Agregar páginas adicionales si es necesario
-    while (heightLeft > 0) {
-      position = heightLeft - imgHeight + 10;
-      pdf.addPage();
-      pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
+      if (!firstPage) pdf.addPage();
+      pdf.addImage(
+        slice.toDataURL('image/jpeg', 0.92),
+        'JPEG',
+        marginMm,
+        marginMm,
+        imgWidthMm,
+        sliceHeight / pxPerMm
+      );
+
+      firstPage = false;
+      pageStart = pageEnd;
     }
 
-    // Generar nombre de archivo
     const fileName = `evento_${event.name.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.pdf`;
-
-    // Descargar
     pdf.save(fileName);
 
     return true;

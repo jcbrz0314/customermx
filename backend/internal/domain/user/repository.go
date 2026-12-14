@@ -116,7 +116,8 @@ func (r *PostgresRepository) GetByEmail(ctx context.Context, email string) (*Use
 func (r *PostgresRepository) Update(ctx context.Context, user *User) error {
 	query := `
 		UPDATE users
-		SET name = $2, email = $3, is_active = $4, updated_at = $5
+		SET name = $2, email = $3, is_active = $4, updated_at = $5,
+		    password_hash = $6, role = $7, brand_id = $8
 		WHERE id = $1
 		RETURNING updated_at
 	`
@@ -124,6 +125,7 @@ func (r *PostgresRepository) Update(ctx context.Context, user *User) error {
 	err := r.pool.QueryRow(
 		ctx, query,
 		user.ID, user.Name, user.Email, user.IsActive, user.UpdatedAt,
+		user.PasswordHash, user.Role, user.BrandID,
 	).Scan(&user.UpdatedAt)
 
 	if err != nil {

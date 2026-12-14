@@ -22,9 +22,9 @@ export const LeadsProspectsByVenueChart: React.FC<Props> = ({ data }) => {
         <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
         <XAxis type="number" tick={{ fontSize: 12 }} stroke="#6b7280" />
         <YAxis
-          dataKey="venue"
+          dataKey="label"
           type="category"
-          width={180}
+          width={240}
           tick={{ fontSize: 11 }}
           stroke="#6b7280"
         />
@@ -33,6 +33,10 @@ export const LeadsProspectsByVenueChart: React.FC<Props> = ({ data }) => {
             backgroundColor: '#fff',
             border: '1px solid #e5e7eb',
             borderRadius: '8px',
+          }}
+          labelFormatter={(label, payload) => {
+            const venue = payload?.[0]?.payload?.venue;
+            return venue ? `${label} — ${venue}` : label;
           }}
         />
         <Legend />

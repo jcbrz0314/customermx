@@ -102,26 +102,31 @@ type CityMetrics struct {
 	Attendees  int    `json:"attendees"`
 }
 
-// VenueMetrics representa métricas agrupadas por sede
+// VenueMetrics representa métricas de un evento (con su sede).
+// Antes se agrupaba por sede; ahora es una fila por evento.
 type VenueMetrics struct {
-	Venue          string `json:"venue"`
-	EventCount     int    `json:"event_count"`
-	TotalAttendees int    `json:"total_attendees"`
-	TotalLeads     int    `json:"total_leads"`
-	TotalProspects int    `json:"total_prospects"`
+	EventID        uuid.UUID `json:"event_id"`
+	EventName      string    `json:"event_name"`
+	StartDate      string    `json:"start_date"` // YYYY-MM-DD
+	Label          string    `json:"label"`      // "Nombre (DD/MM/YY)"
+	Venue          string    `json:"venue"`
+	EventCount     int       `json:"event_count"`
+	TotalAttendees int       `json:"total_attendees"`
+	TotalLeads     int       `json:"total_leads"`
+	TotalProspects int       `json:"total_prospects"`
 }
 
 // DashboardAnalytics es la respuesta completa del dashboard
 type DashboardAnalytics struct {
-	Totals         TotalMetrics        `json:"totals"`
-	ByBrand        []BrandMetrics      `json:"by_brand"`
-	ByMonth        []MonthlyMetrics    `json:"by_month"`
-	ByState        []StateMetrics      `json:"by_state"`
-	TopVehicles    []VehicleMetrics    `json:"top_vehicles"`
-	YearComparison []YearComparison    `json:"year_comparison"`
-	ByEventType    []EventTypeMetrics  `json:"by_event_type"`
-	TopDealers     []DealerMetrics     `json:"top_dealers"`
-	Conversion     *ConversionMetrics  `json:"conversion"`
-	TopCities      []CityMetrics       `json:"top_cities"`
-	ByVenue        []VenueMetrics      `json:"by_venue"`
+	Totals         TotalMetrics       `json:"totals"`
+	ByBrand        []BrandMetrics     `json:"by_brand"`
+	ByMonth        []MonthlyMetrics   `json:"by_month"`
+	ByState        []StateMetrics     `json:"by_state"`
+	TopVehicles    []VehicleMetrics   `json:"top_vehicles"`
+	YearComparison []YearComparison   `json:"year_comparison"`
+	ByEventType    []EventTypeMetrics `json:"by_event_type"`
+	TopDealers     []DealerMetrics    `json:"top_dealers"`
+	Conversion     *ConversionMetrics `json:"conversion"`
+	TopCities      []CityMetrics      `json:"top_cities"`
+	ByVenue        []VenueMetrics     `json:"by_venue"`
 }
