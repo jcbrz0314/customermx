@@ -50,7 +50,7 @@ func (r *postgresRepository) GetTotalMetrics(ctx context.Context, filters Analyt
 		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
-		  AND e.status = 'COMPLETED'
+		  AND e.status IN ('COMPLETED', 'CLOSED')
 	`
 
 	var metrics TotalMetrics
@@ -80,7 +80,7 @@ func (r *postgresRepository) GetMetricsByBrand(ctx context.Context, filters Anal
 			COALESCE(SUM(er.leads_collected), 0) as total_leads,
 			COALESCE(AVG(er.dealer_rating), 0) as average_rating
 		FROM brands b
-		LEFT JOIN events e ON b.id = e.brand_id AND e.status = 'COMPLETED'
+		LEFT JOIN events e ON b.id = e.brand_id AND e.status IN ('COMPLETED', 'CLOSED')
 		LEFT JOIN event_reports er ON e.id = er.event_id
 		WHERE ($1::uuid IS NULL OR b.id = $1)
 		  AND ($2::int IS NULL OR e.year = $2)
@@ -138,7 +138,7 @@ func (r *postgresRepository) GetMetricsByMonth(ctx context.Context, filters Anal
 		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
-		  AND e.status = 'COMPLETED'
+		  AND e.status IN ('COMPLETED', 'CLOSED')
 		GROUP BY EXTRACT(YEAR FROM e.start_date), EXTRACT(MONTH FROM e.start_date)
 		ORDER BY year, month
 	`
@@ -188,7 +188,7 @@ func (r *postgresRepository) GetMetricsByState(ctx context.Context, filters Anal
 		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
-		  AND e.status = 'COMPLETED'
+		  AND e.status IN ('COMPLETED', 'CLOSED')
 		GROUP BY e.state
 		ORDER BY event_count DESC
 	`
@@ -234,7 +234,7 @@ func (r *postgresRepository) GetTopVehicles(ctx context.Context, filters Analyti
 		JOIN event_vehicles ev ON v.id = ev.vehicle_id
 		JOIN events e ON ev.event_id = e.id
 		LEFT JOIN event_reports er ON e.id = er.event_id
-		WHERE e.status = 'COMPLETED'
+		WHERE e.status IN ('COMPLETED', 'CLOSED')
 		  AND ($1::uuid IS NULL OR e.brand_id = $1)
 		  AND ($2::int IS NULL OR e.year = $2)
 		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
@@ -290,7 +290,7 @@ func (r *postgresRepository) GetYearComparison(ctx context.Context, filters Anal
 		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
-		  AND e.status = 'COMPLETED'
+		  AND e.status IN ('COMPLETED', 'CLOSED')
 		GROUP BY e.year
 		ORDER BY e.year
 	`
@@ -337,7 +337,7 @@ func (r *postgresRepository) GetMetricsByEventType(ctx context.Context, filters 
 		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
-		  AND e.status = 'COMPLETED'
+		  AND e.status IN ('COMPLETED', 'CLOSED')
 		GROUP BY TRIM(e.event_type)
 		ORDER BY event_count DESC
 	`
@@ -384,7 +384,7 @@ func (r *postgresRepository) GetMetricsByDealer(ctx context.Context, filters Ana
 		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
-		  AND e.status = 'COMPLETED'
+		  AND e.status IN ('COMPLETED', 'CLOSED')
 		  AND e.dealer IS NOT NULL AND e.dealer != ''
 		GROUP BY e.dealer
 		ORDER BY average_rating DESC, event_count DESC
@@ -443,7 +443,7 @@ func (r *postgresRepository) GetConversionMetrics(ctx context.Context, filters A
 		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
-		  AND e.status = 'COMPLETED'
+		  AND e.status IN ('COMPLETED', 'CLOSED')
 	`
 
 	var metrics ConversionMetrics
@@ -477,7 +477,7 @@ func (r *postgresRepository) GetMetricsByCity(ctx context.Context, filters Analy
 		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
-		  AND e.status = 'COMPLETED'
+		  AND e.status IN ('COMPLETED', 'CLOSED')
 		GROUP BY e.state, e.city
 		ORDER BY event_count DESC
 		LIMIT $6
@@ -532,7 +532,7 @@ func (r *postgresRepository) GetMetricsByVenue(ctx context.Context, filters Anal
 		  AND ($3::text IS NULL OR LOWER(TRIM(e.event_type)) = LOWER(TRIM($3)))
 		  AND ($4::text IS NULL OR e.organizer = $4)
 		  AND ($5::text IS NULL OR er.setup_vendor = $5)
-		  AND e.status = 'COMPLETED'
+		  AND e.status IN ('COMPLETED', 'CLOSED')
 		ORDER BY e.start_date, e.name
 	`
 
@@ -584,7 +584,7 @@ func (r *postgresRepository) GetAvailableSetupVendors(ctx context.Context, brand
 		FROM event_reports er
 		JOIN events e ON er.event_id = e.id
 		WHERE er.setup_vendor IS NOT NULL AND er.setup_vendor != ''
-		  AND e.status = 'COMPLETED'
+		  AND e.status IN ('COMPLETED', 'CLOSED')
 		  AND ($1::uuid IS NULL OR e.brand_id = $1)
 		ORDER BY er.setup_vendor
 	`
