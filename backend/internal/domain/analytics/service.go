@@ -82,7 +82,7 @@ func (s *service) GetDashboardAnalytics(ctx context.Context, filters AnalyticsFi
 		}
 
 		// Year comparison
-		r.yearComparison, r.err = s.repo.GetYearComparison(ctx, filters.BrandID)
+		r.yearComparison, r.err = s.repo.GetYearComparison(ctx, filters)
 		if r.err != nil {
 			ch <- r
 			return

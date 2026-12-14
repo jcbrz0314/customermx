@@ -273,6 +273,7 @@ export const EventPhotosSection = ({
               return (
                 <Box
                   key={photo.id}
+                  data-pdf-avoid-break
                   sx={{
                     position: 'relative',
                     width: '100%',

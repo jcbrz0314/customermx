@@ -23,7 +23,7 @@ import {
   Delete as DeleteIcon,
   ChangeCircle as ChangeStatusIcon,
 } from '@mui/icons-material';
-import { format } from 'date-fns';
+import { formatDateOnly } from '../../utils/date';
 import {
   EventWithBrand,
   EventCoordinatorWithUser,
@@ -345,7 +345,7 @@ export const EventDetail = () => {
                     Fecha de Inicio
                   </Typography>
                   <Typography variant="body1">
-                    {format(new Date(event.start_date), 'dd/MM/yyyy')}
+                    {formatDateOnly(event.start_date)}
                   </Typography>
                 </Grid>
                 <Grid size={{ xs: 6 }}>
@@ -612,8 +612,8 @@ export const EventDetail = () => {
             </Card>
           </Grid>
         )}
-        {/* Photos Section */}
-        <Grid size={{ xs: 12 }}>
+        {/* Photos Section (en el PDF siempre empieza en hoja nueva) */}
+        <Grid size={{ xs: 12 }} data-pdf-page-break>
           <EventPhotosSection
             eventId={id!}
             photos={photos}

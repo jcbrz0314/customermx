@@ -94,7 +94,7 @@ export const UserForm: React.FC = () => {
       newErrors.password = 'La contraseña es requerida';
     }
 
-    if (!isEditMode && formData.password && formData.password.length < 6) {
+    if (formData.password && formData.password.length < 6) {
       newErrors.password = 'La contraseña debe tener al menos 6 caracteres';
     }
 

@@ -142,7 +142,31 @@ func (s *UserService) UpdateUser(ctx context.Context, id uuid.UUID, req *UpdateU
 		user.IsActive = *req.IsActive
 	}
 	if req.Role != nil {
+		switch *req.Role {
+		case RoleAdmin, RoleCoordinator, RoleBrand, RoleVisualizer:
+		default:
+			return nil, ErrRoleRequired
+		}
 		user.Role = *req.Role
+		// The brand is tied to the role: BRAND users need one, the rest must not have one
+		if user.Role == RoleBrand {
+			if req.BrandID == nil {
+				return nil, ErrBrandIDRequired
+			}
+			user.BrandID = req.BrandID
+		} else {
+			user.BrandID = nil
+		}
+	}
+	if req.Password != nil && *req.Password != "" {
+		if len(*req.Password) < MinPasswordLength {
+			return nil, ErrPasswordTooShort
+		}
+		passwordHash, err := s.passwordService.Hash(*req.Password)
+		if err != nil {
+			return nil, err
+		}
+		user.PasswordHash = passwordHash
 	}
 
 	user.UpdatedAt = time.Now()

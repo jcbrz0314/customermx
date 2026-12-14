@@ -86,9 +86,12 @@ func (h *UserHandler) UpdateUser(w http.ResponseWriter, r *http.Request) {
 
 	userResp, err := h.userService.UpdateUser(r.Context(), id, &req)
 	if err != nil {
-		if err == user.ErrUserNotFound {
+		switch err {
+		case user.ErrUserNotFound:
 			RespondError(w, http.StatusNotFound, err.Error())
-		} else {
+		case user.ErrPasswordTooShort, user.ErrRoleRequired, user.ErrBrandIDRequired:
+			RespondError(w, http.StatusBadRequest, err.Error())
+		default:
 			RespondError(w, http.StatusInternalServerError, "Failed to update user")
 		}
 		return

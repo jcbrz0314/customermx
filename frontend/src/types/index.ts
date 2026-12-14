@@ -322,7 +322,12 @@ export interface CityMetrics {
   attendees: number;
 }
 
+/** Métricas de un evento (una fila por evento, con su sede). */
 export interface VenueMetrics {
+  event_id: string;
+  event_name: string;
+  start_date: string; // YYYY-MM-DD
+  label: string; // "Nombre (DD/MM/YY)"
   venue: string;
   event_count: number;
   total_attendees: number;

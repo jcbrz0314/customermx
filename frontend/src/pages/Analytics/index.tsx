@@ -56,7 +56,13 @@ export const Analytics: React.FC = () => {
 
       if (eventsRes.data) {
         const events: EventWithBrand[] = Array.isArray(eventsRes.data) ? eventsRes.data : [];
-        const eventTypes = [...new Set(events.map((e) => e.event_type).filter(Boolean))].sort();
+        // Deduplicar ignorando mayúsculas y espacios extra (mismo criterio que el backend)
+        const eventTypeMap = new Map<string, string>();
+        events.forEach((e) => {
+          const clean = (e.event_type || '').replace(/\s+/g, ' ').trim();
+          if (clean && !eventTypeMap.has(clean.toLowerCase())) eventTypeMap.set(clean.toLowerCase(), clean);
+        });
+        const eventTypes = [...eventTypeMap.values()].sort((a, b) => a.localeCompare(b, 'es'));
         const organizers = [...new Set(events.map((e) => e.organizer).filter(Boolean))].sort();
         setAvailableEventTypes(eventTypes);
         setAvailableOrganizers(organizers);
@@ -211,12 +217,12 @@ export const Analytics: React.FC = () => {
 
       {/* Charts - stacked vertically */}
       <Stack spacing={3}>
-        {/* Asistencia por Sede */}
+        {/* Asistencia por Evento */}
         {analytics.by_venue && analytics.by_venue.length > 0 && (
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
-                Asistencia por Sede
+                Asistencia por Evento
               </Typography>
               <AttendanceByVenueChart data={analytics.by_venue} />
             </CardContent>
@@ -235,12 +241,12 @@ export const Analytics: React.FC = () => {
           </Card>
         )}
 
-        {/* Datos Levantados y Prospectos por Sede */}
+        {/* Datos Levantados y Prospectos por Evento */}
         {analytics.by_venue && analytics.by_venue.length > 0 && (
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
-                Datos Levantados y Prospectos por Sede
+                Datos Levantados y Prospectos por Evento
               </Typography>
               <LeadsProspectsByVenueChart data={analytics.by_venue} />
             </CardContent>

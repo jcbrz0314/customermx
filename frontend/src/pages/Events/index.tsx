@@ -24,7 +24,7 @@ import {
   TextField,
 } from '@mui/material';
 import { Add as AddIcon, Visibility as ViewIcon } from '@mui/icons-material';
-import { format } from 'date-fns';
+import { formatDateOnly } from '../../utils/date';
 import { EventWithBrand, Brand, EventStatus } from '../../types';
 import { apiService, API_ENDPOINTS } from '../../services/api';
 import { useAppSelector } from '../../hooks/useRedux';
@@ -270,7 +270,7 @@ export const Events = () => {
                         <Chip label={event.brand_name} color="primary" size="small" />
                       </TableCell>
                       <TableCell>
-                        {format(new Date(event.start_date), 'dd/MM/yyyy')}
+                        {formatDateOnly(event.start_date)}
                       </TableCell>
                       <TableCell>{`${event.city}, ${event.state}`}</TableCell>
                       <TableCell>
