@@ -7,6 +7,7 @@ import { theme } from './theme';
 import { SnackbarProvider } from './contexts/SnackbarContext';
 import { SnackbarContainer } from './components/Snackbar';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { BackendStatusGate } from './components/BackendStatusGate';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { Layout } from './components/Layout';
 import { Login } from './pages/Login';
@@ -32,6 +33,7 @@ function App() {
         <SnackbarProvider>
           <CssBaseline />
           <SnackbarContainer />
+          <BackendStatusGate>
           <BrowserRouter>
           <Routes>
             {/* Public routes */}
@@ -204,6 +206,7 @@ function App() {
             <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Routes>
         </BrowserRouter>
+          </BackendStatusGate>
         </SnackbarProvider>
       </ThemeProvider>
     </Provider>
